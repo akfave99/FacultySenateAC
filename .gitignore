@@ -47,3 +47,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Generated, verified native model. EAS prepares it on the build worker.
+/assets/models/

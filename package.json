@@ -4,6 +4,7 @@
   "main": "index.ts",
   "dependencies": {
     "expo": "~58.1.5",
+    "expo-asset": "~58.0.21",
     "expo-build-properties": "~58.0.12",
     "expo-dev-client": "~58.0.23",
     "expo-file-system": "~58.0.18",
@@ -22,12 +23,14 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo run:android",
-    "ios": "expo run:ios",
+    "android": "npm run prepare:model && expo run:android",
+    "ios": "npm run prepare:model && expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
-    "build:web": "expo export --platform web"
+    "build:web": "expo export --platform web",
+    "prepare:model": "node scripts/prepare-model.mjs",
+    "eas-build-pre-install": "node scripts/prepare-model.mjs"
   },
   "allowScripts": {
     "llama.rn": true

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import {
   ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Linking, Platform, Pressable,
   ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View,
@@ -6,7 +6,8 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { boardSearchUrl, documents, evidenceFor, parseSelection, retrieved, search, type Document, type Passage } from './src/search';
-import { downloadModel, modelLabel, modelMegabytes, modelPage, modelState, removeModel, selectPassages } from './src/local-ai';
+import { hasOnDeviceAI, modelLabel, modelPage, selectPassages } from './src/local-ai';
+import modelLicense from './src/model-license.json';
 
 const palette = {
   navy: '#102B49', blue: '#164C80', background: '#F6F5F1', white: '#FFFFFF',
@@ -95,12 +96,11 @@ function Workspace() {
   const [scope, setScope] = useState('all');
   const [askResult, setAskResult] = useState<Result>();
   const [searchResult, setSearchResult] = useState<Result>();
-  const [model, setModel] = useState<ReturnType<typeof modelState>>('unsupported');
-  const [activity, setActivity] = useState<'answer' | 'install' | 'remove'>();
+  const [answering, setAnswering] = useState(false);
+  const [showModelLicense, setShowModelLicense] = useState(false);
   const [notice, setNotice] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const busy = useRef(false);
-  useEffect(() => { setModel(modelState()); }, []);
 
   const open: OpenLink = url => {
     Linking.openURL(url).catch(() => setNotice('The source link could not be opened. Try again in your browser.'));
@@ -122,26 +122,6 @@ function Workspace() {
     chooseTab('search');
   }
 
-  async function manageModel() {
-    if (busy.current) return;
-    busy.current = true;
-    const removing = model === 'ready';
-    setActivity(removing ? 'remove' : 'install');
-    setNotice('');
-    try {
-      if (removing) await removeModel();
-      else await downloadModel();
-      setNotice(removing ? 'The model was removed.' : 'On-device AI is ready.');
-    } catch (error) {
-      setNotice(error instanceof Error && error.message.startsWith('Free at least')
-        ? error.message : 'Could not change the model installation. Check your connection and storage, then retry.');
-    } finally {
-      setModel(modelState());
-      setActivity(undefined);
-      busy.current = false;
-    }
-  }
-
   async function submit(mode: 'ask' | 'search', value: string) {
     const query = value.trim();
     if (!query || busy.current) return;
@@ -153,9 +133,9 @@ function Workspace() {
     }
     const passages = evidenceFor(query);
     setAskResult({ query, passages });
-    if (!passages.length || model !== 'ready') return;
+    if (!passages.length || !hasOnDeviceAI) return;
     busy.current = true;
-    setActivity('answer');
+    setAnswering(true);
     try {
       const answer = await selectPassages(query, passages);
       const selections = parseSelection(answer, passages.length).map(index => passages[index]);
@@ -164,7 +144,7 @@ function Workspace() {
     } catch {
       setAskResult({ query, passages, note: 'The on-device model could not run. Related source passages are available below.' });
     } finally {
-      setActivity(undefined);
+      setAnswering(false);
       busy.current = false;
     }
   }
@@ -216,7 +196,7 @@ function Workspace() {
                       placeholder={asking ? 'Type a policy question' : 'Enter a term or phrase'}
                       autoCapitalize={asking ? 'sentences' : 'none'} placeholderTextColor={palette.muted}
                       returnKeyType={asking ? 'go' : 'search'} maxLength={360} style={s.input} />
-                    <Action label={asking ? 'Ask' : 'Search'} primary disabled={!!activity || !inputs[tab].trim()}
+                    <Action label={asking ? 'Ask' : 'Search'} primary disabled={answering || !inputs[tab].trim()}
                       onPress={() => void submit(tab, inputs[tab])} />
                   </View>
                 </View>
@@ -229,7 +209,7 @@ function Workspace() {
                 <Text accessibilityRole="header" style={s.sectionTitle}>Suggested questions</Text>
                 <View style={s.questionList}>
                   {sampleQuestions.map((question, index) => <Pressable accessibilityRole="button"
-                    accessibilityLabel={question} key={question} disabled={!!activity}
+                    accessibilityLabel={question} key={question} disabled={answering}
                     onPress={() => void submit('ask', question)}
                     style={({ pressed }) => [s.question, index > 0 && s.questionDivider, pressed && s.questionPressed]}>
                     <Text style={s.questionLabel}>{question}</Text>
@@ -247,10 +227,10 @@ function Workspace() {
                     </Pressable>)}
                 </View>
               </View>}
-              {activity === 'answer' && asking && <View style={s.progress}>
+              {answering && asking && <View style={s.progress}>
                 <ActivityIndicator color={palette.blue} /><Text accessibilityLiveRegion="polite" style={s.body}>Checking sources on your device…</Text>
               </View>}
-              {!!result && (!asking || activity !== 'answer') && <View style={s.result}>
+              {!!result && (!asking || !answering) && <View style={s.result}>
                 <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={s.sectionTitle}>
                   {result.selections?.length ? 'AI-selected evidence' : asking ? 'Relevant passages' : 'Search results'}
                 </Text>
@@ -271,18 +251,18 @@ function Workspace() {
                   <SourceLink text="Search this term on TASB" url={boardSearchUrl(inputs.search)} open={open} />}
                 <SourceLink text="Open the Board Policy Manual" url={board.url} open={open} />
               </View>}
-              {asking && model !== 'unsupported' && <View style={s.settings}>
+              {asking && hasOnDeviceAI && <View style={s.settings}>
+                <Text accessibilityRole="header" style={s.docTitle}>On-device AI</Text>
+                <Text style={s.body}>The model is included in this app. It selects source passages on your phone, even offline.</Text>
                 <View style={s.flexRow}>
-                  <Text accessibilityRole="header" style={s.docTitle}>On-device AI</Text>
-                  <Text style={s.status}>{model === 'ready' ? 'READY' : 'OPTIONAL DOWNLOAD'}</Text>
-                </View>
-                <Text style={s.body}>The free model selects relevant source passages on your phone. Your questions stay on the device.</Text>
-                <View style={s.flexRow}>
-                  <Action label={activity === 'install' ? 'Downloading…' : activity === 'remove' ? 'Removing…' : model === 'ready'
-                    ? 'Remove model' : `Download model · ${modelMegabytes} MB`}
-                    disabled={!!activity} onPress={() => void manageModel()} />
                   <SourceLink text={modelLabel} url={modelPage} open={open} />
+                  <Action label={showModelLicense ? 'Hide model license' : 'Model license'}
+                    onPress={() => setShowModelLicense(!showModelLicense)} />
                 </View>
+                {showModelLicense && <>
+                  <Text style={s.subtle}>SmolLM2 360M Instruct by Hugging Face, quantized by bartowski.</Text>
+                  <Text selectable style={s.subtle}>{modelLicense.text}</Text>
+                </>}
               </View>}
             </> : <Library full open={open} browse={browse} />}
             {!!notice && <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text>}
@@ -374,7 +354,5 @@ const s = StyleSheet.create({
   progress: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 12 },
   settings: { borderColor: palette.line, borderWidth: 1, padding: 15, borderRadius: 13, backgroundColor: palette.white, gap: 7 },
   coverage: { borderLeftWidth: 3, borderColor: '#A48758', borderRadius: 7, paddingHorizontal: 15, paddingTop: 11, backgroundColor: palette.paper },
-  status: { color: palette.blue, fontWeight: '800', letterSpacing: 0.5, fontSize: 10,
-    backgroundColor: palette.tint, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 4 },
   notice: { padding: 12, borderRadius: 10, backgroundColor: palette.tint, color: palette.navy },
 });

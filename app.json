@@ -34,7 +34,8 @@
           "enableEntitlements": false,
           "enableOpenCLAndHexagon": false
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {

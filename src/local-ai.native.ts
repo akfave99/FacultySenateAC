@@ -1,51 +1,38 @@
+import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
-import type { ModelState } from './local-ai';
+import { Platform } from 'react-native';
 
 const filename = 'SmolLM2-360M-Instruct-Q4_K_M.gguf';
-const revision = '7be6f65f1db715fe5dc5a4634c0d459b4eed42ec';
-const url = 'https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/' + revision + '/' + filename;
 const expectedBytes = 270590880;
-const modelFile = () => new File(Paths.document, filename);
 
+export const hasOnDeviceAI = true;
 export const modelLabel = 'SmolLM2 360M';
-export const modelMegabytes = 271;
 export const modelPage = 'https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF';
 
-export function modelState(): ModelState {
-  try {
-    const file = modelFile();
-    return file.exists && file.size === expectedBytes ? 'ready' : 'missing';
-  } catch {
-    return 'unsupported';
-  }
-}
+async function bundledModelUri() {
+  // Reuse the earlier pilot's model if present, rather than extracting a second copy on Android.
+  const installed = new File(Paths.document, filename);
+  if (installed.exists && installed.size === expectedBytes) return installed.uri;
 
-export async function downloadModel() {
-  if (modelState() === 'ready') return;
-  const staging = new File(Paths.cache, filename + '.download');
-  if (expectedBytes + 30_000_000 > Paths.availableDiskSpace) {
-    throw new Error('Free at least 301 MB of storage to install the model.');
+  const asset = Asset.fromModule(require('../assets/models/SmolLM2-360M-Instruct-Q4_K_M.gguf'));
+  const sourceUri = asset.localUri ?? asset.uri;
+  const isAndroidResource = Platform.OS === 'android' && /^[a-z0-9_]+$/.test(sourceUri);
+  if (!sourceUri.startsWith('file://') && !isAndroidResource) {
+    throw new Error('The installed app is missing its local model asset.');
   }
-  if (staging.exists) staging.delete();
-  try {
-    const downloaded = await File.downloadFileAsync(url, staging);
-    if (downloaded.size !== expectedBytes) throw new Error('The model download was incomplete.');
-    const final = modelFile();
-    if (final.exists) final.delete();
-    await downloaded.move(final);
-  } finally {
-    if (staging.exists) staging.delete();
-  }
-}
 
-export async function removeModel() {
-  const file = modelFile();
-  if (file.exists) file.delete();
+  // On Android this copies the embedded resource into the local cache for llama.cpp.
+  await asset.downloadAsync();
+  if (!asset.localUri?.startsWith('file://')) throw new Error('The local model could not be opened.');
+  const file = new File(asset.localUri);
+  if (!file.exists || file.size !== expectedBytes) throw new Error('The local model file is incomplete.');
+  return file.uri;
 }
 
 export async function selectPassages(question: string, passages: { text: string }[]) {
+  const model = await bundledModelUri();
   const { initLlama } = await import('llama.rn');
-  const context = await initLlama({ model: modelFile().uri, n_ctx: 2048, n_gpu_layers: 0 });
+  const context = await initLlama({ model, n_ctx: 2048, n_gpu_layers: 0 });
   try {
     const response = await context.completion({
       messages: [
