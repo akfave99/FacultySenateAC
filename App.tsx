@@ -46,6 +46,7 @@ function SourceLink({ text, url, open }: { text: string; url: string; open: Open
 
 function Library({ full, open, browse }: { full: boolean; open: OpenLink; browse: (doc: Document) => void }) {
   const [showLicenses, setShowLicenses] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
   return <View style={s.library}>
     <Text accessibilityRole="header" style={s.sectionTitle}>Faculty documents</Text>
@@ -67,6 +68,17 @@ function Library({ full, open, browse }: { full: boolean; open: OpenLink; browse
           <SourceLink text="AC publication page" url={doc.landing} open={open} />}
       </View>
     </View>)}
+    {full && <View style={s.licenses}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showPrivacy }}
+        onPress={() => setShowPrivacy(!showPrivacy)} style={({ pressed }) => [s.link, pressed && s.dim]}>
+        <Text style={s.linkText}>Privacy policy</Text>
+      </Pressable>
+      {showPrivacy && <>
+        <Text style={s.subtle}>FacultySenateAC requires no account and does not include advertising, analytics, or tracking. Questions and document searches are processed on your device and are held only during the app session.</Text>
+        <Text style={s.subtle}>Opening an external source connects to that publisher. If you select “Search this term on TASB”, your browser sends the search term to the TASB site. Those sites have their own privacy policies.</Text>
+        <Text style={s.subtle}>The app may cache the bundled model on your device. Uninstalling the app removes its local files.</Text>
+      </>}
+    </View>}
     {full && hasOnDeviceAI && <View style={s.licenses}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLicenses }}
         onPress={() => setShowLicenses(!showLicenses)} style={({ pressed }) => [s.link, pressed && s.dim]}>
