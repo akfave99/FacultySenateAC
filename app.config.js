@@ -7,7 +7,7 @@ module.exports = ({ config }) => {
     ...config,
     ios: {
       ...config.ios,
-      bundleIdentifier: 'com.akfave99.facultysenateac.pilot',
+      bundleIdentifier: 'org.facultysenateac.pilot',
       infoPlist: {
         ...config.ios?.infoPlist,
         ITSAppUsesNonExemptEncryption: false,

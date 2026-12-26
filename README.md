@@ -43,7 +43,7 @@ Run `npm run prepare:model` before building a native release locally. EAS runs t
 
 ### Native pilot
 
-The iOS preview uses the Individual Apple Developer team and the pilot bundle identifier `com.akfave99.facultysenateac.pilot`. The production iOS identifier and Android package remain `edu.actx.facultysenateac`. Confirm those identifiers and account ownership with the campus release owner before institutional distribution. The model requires a native build.
+The iOS preview uses the Individual Apple Developer team and the pilot bundle identifier `org.facultysenateac.pilot`. The production iOS identifier and Android package remain `edu.actx.facultysenateac`. Confirm those identifiers and account ownership with the campus release owner before institutional distribution. The model requires a native build.
 
 ```sh
 npx eas-cli@latest device:create
