@@ -183,7 +183,7 @@ function Workspace() {
     <View style={s.header}>
       <View style={[s.headerInner, wide && s.headerWide]}>
         <View style={s.brand}>
-          <Image source={require('./assets/ac-logo.png')} style={s.mark} resizeMode="contain" accessibilityIgnoresInvertColors />
+          <Image source={require('./assets/icon.png')} style={s.mark} resizeMode="contain" accessibilityIgnoresInvertColors />
           <View style={s.brandText}>
             <Text style={s.brandName} accessibilityRole="header">FacultySenateAC</Text>
             <Text style={s.docMeta}>Amarillo College Faculty Senate</Text>
@@ -226,7 +226,7 @@ function Workspace() {
                 </View>
                 {illustrated && <View style={s.heroArt}>
                   <Image source={require('./assets/library-hero.jpg')} style={s.heroImage} resizeMode="cover"
-                    accessibilityRole="image" accessibilityLabel="Amarillo College logos staggered along the left ends of the three spines. Titles from top to bottom: Social Sciences, Mathematics, and Science." />
+                    accessibilityRole="image" accessibilityLabel="Three books titled Social Sciences, Mathematics, and Science, from top to bottom." />
                 </View>}
               </View>
               {asking ? <View style={s.prompts}>
