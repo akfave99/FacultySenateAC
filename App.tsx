@@ -45,6 +45,8 @@ function SourceLink({ text, url, open }: { text: string; url: string; open: Open
 }
 
 function Library({ full, open, browse }: { full: boolean; open: OpenLink; browse: (doc: Document) => void }) {
+  const [showLicenses, setShowLicenses] = useState(false);
+
   return <View style={s.library}>
     <Text accessibilityRole="header" style={s.sectionTitle}>Faculty documents</Text>
     <Text style={s.subtle}>Snapshot from {retrieved}</Text>
@@ -65,6 +67,17 @@ function Library({ full, open, browse }: { full: boolean; open: OpenLink; browse
           <SourceLink text="AC publication page" url={doc.landing} open={open} />}
       </View>
     </View>)}
+    {full && hasOnDeviceAI && <View style={s.licenses}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: showLicenses }}
+        onPress={() => setShowLicenses(!showLicenses)} style={({ pressed }) => [s.link, pressed && s.dim]}>
+        <Text style={s.linkText}>Third-party licenses</Text>
+      </Pressable>
+      {showLicenses && <>
+        <Text style={s.subtle}>SmolLM2 360M Instruct by Hugging Face, quantized by bartowski.</Text>
+        <SourceLink text={modelLabel} url={modelPage} open={open} />
+        <Text selectable style={s.subtle}>{modelLicense.text}</Text>
+      </>}
+    </View>}
   </View>;
 }
 
@@ -97,7 +110,6 @@ function Workspace() {
   const [askResult, setAskResult] = useState<Result>();
   const [searchResult, setSearchResult] = useState<Result>();
   const [answering, setAnswering] = useState(false);
-  const [showModelLicense, setShowModelLicense] = useState(false);
   const [notice, setNotice] = useState('');
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const busy = useRef(false);
@@ -251,19 +263,6 @@ function Workspace() {
                   <SourceLink text="Search this term on TASB" url={boardSearchUrl(inputs.search)} open={open} />}
                 <SourceLink text="Open the Board Policy Manual" url={board.url} open={open} />
               </View>}
-              {asking && hasOnDeviceAI && <View style={s.settings}>
-                <Text accessibilityRole="header" style={s.docTitle}>On-device AI</Text>
-                <Text style={s.body}>The model is included in this app. It selects source passages on your phone, even offline.</Text>
-                <View style={s.flexRow}>
-                  <SourceLink text={modelLabel} url={modelPage} open={open} />
-                  <Action label={showModelLicense ? 'Hide model license' : 'Model license'}
-                    onPress={() => setShowModelLicense(!showModelLicense)} />
-                </View>
-                {showModelLicense && <>
-                  <Text style={s.subtle}>SmolLM2 360M Instruct by Hugging Face, quantized by bartowski.</Text>
-                  <Text selectable style={s.subtle}>{modelLicense.text}</Text>
-                </>}
-              </View>}
             </> : <Library full open={open} browse={browse} />}
             {!!notice && <Text style={s.notice} accessibilityLiveRegion="polite">{notice}</Text>}
             {!wide && <SourceLink text="Faculty Senate website" url="https://www.actx.edu/fac_senate/" open={open} />}
@@ -352,7 +351,7 @@ const s = StyleSheet.create({
   excerptAction: { paddingHorizontal: 10, marginRight: 5, backgroundColor: palette.tint, borderRadius: 7 },
   body: { color: palette.ink, fontSize: 15, lineHeight: 23 },
   progress: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingVertical: 12 },
-  settings: { borderColor: palette.line, borderWidth: 1, padding: 15, borderRadius: 13, backgroundColor: palette.white, gap: 7 },
+  licenses: { borderTopWidth: 1, borderColor: palette.line, paddingTop: 5, marginTop: 4 },
   coverage: { borderLeftWidth: 3, borderColor: '#A48758', borderRadius: 7, paddingHorizontal: 15, paddingTop: 11, backgroundColor: palette.paper },
   notice: { padding: 12, borderRadius: 10, backgroundColor: palette.tint, color: palette.navy },
 });
