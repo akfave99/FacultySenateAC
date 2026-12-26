@@ -13,10 +13,7 @@
         "image": "latest"
       },
       "ios": {
-        "image": "latest",
-        "env": {
-          "FACULTY_SENATE_IOS_PILOT": "1"
-        }
+        "image": "latest"
       }
     },
     "production": {

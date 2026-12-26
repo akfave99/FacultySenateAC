@@ -41,16 +41,20 @@ Build the static web companion with `npm run build:web`. Serve `dist/` at the ro
 
 Run `npm run prepare:model` before building a native release locally. EAS runs the same preparation automatically. The web build does not use the model file.
 
-### Native pilot
+### Institutional native build
 
-The iOS preview uses the Individual Apple Developer team and the pilot bundle identifier `org.facultysenateac.pilot`. The production iOS identifier and Android package remain `edu.actx.facultysenateac`. Confirm those identifiers and account ownership with the campus release owner before institutional distribution. The model requires a native build.
+The iOS bundle identifier and Android application ID are both `edu.actx.facultysenateac`. Have the institutional release owner confirm these identifiers and link this source to an institution-owned Expo project. Keep Apple and Android signing credentials with the institution’s release accounts or their credential manager.
 
 ```sh
+npx eas-cli@latest login
+npx eas-cli@latest init
 npx eas-cli@latest device:create
-npx eas-cli@latest build --platform all --profile preview
+EAS_NO_VCS=1 npx eas-cli@latest build --platform all --profile preview
 ```
 
-The preview profile generates an Android APK and an iOS ad hoc build. Register the pilot iPhones before building. For broader distribution, use the production build profile, then submit through the college's App Store Connect and Google Play Console accounts. Developer account and build-service costs are separate from in-app AI use. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/) · [Expo build profiles](https://docs.expo.dev/build/eas-json/)
+Choose the institutional Expo owner when initializing the project. Register the test iPhones under the institution’s Apple Developer team. The preview profile produces an Android APK and an iOS ad hoc build. Use the production build profile for store distribution with the institution’s App Store Connect and Google Play Console accounts. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/) · [Expo build profiles](https://docs.expo.dev/build/eas-json/)
+
+The build command uses EAS’s no-VCS mode to omit local Git history, reflogs, and remote account metadata from the upload. Keep local environment files and signing materials outside the tracked source. [Expo project uploads](https://docs.expo.dev/build-reference/project-upload/) · [Expo ignore rules](https://docs.expo.dev/build-reference/easignore/)
 
 The generated templates target iOS 16.4 and Android API 24 or later. Use this sequence on an iPhone and an Android phone before broader distribution.
 
@@ -61,21 +65,6 @@ The generated templates target iOS 16.4 and Android API 24 or later. Use this se
 5. Reconnect, then check the Ask, Search, and Library screens with VoiceOver or TalkBack and larger text enabled.
 
 For each device, record the build, operating system, observed results, and any failures before distributing the release.
-
-### iOS upload credentials
-
-Apple's app-specific password authenticates the upload of a signed iOS build to App Store Connect. The iOS build first needs signing through the Apple Developer team. EAS also needs an Expo sign-in and a linked Expo project. [Expo app-specific password guidance](https://github.com/expo/fyi/blob/main/apple-app-specific-password.md) · [Apple provisioning profiles](https://developer.apple.com/help/account/provisioning-profiles/create-an-app-store-provisioning-profile/)
-
-For the upload step, enter your Apple Account email as `EXPO_APPLE_ID` and app-specific password as `EXPO_APPLE_APP_SPECIFIC_PASSWORD` in `.env.ios-submit.local`. This file is ignored by Git. Load it only for the submission command, after choosing the signed App Store build intended for TestFlight:
-
-```sh
-(
-  set -a
-  source ./.env.ios-submit.local
-  set +a
-  eas submit --platform ios --id YOUR_SIGNED_APP_STORE_BUILD_ID
-)
-```
 
 ### Refresh the documents
 

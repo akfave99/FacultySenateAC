@@ -36,11 +36,6 @@
         }
       ],
       "expo-asset"
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "f5734dad-37ff-413a-bf25-7ccda5b659d7"
-      }
-    }
+    ]
   }
 }
