@@ -41,10 +41,9 @@ Build the static web companion with `npm run build:web`. Serve `dist/` at the ro
 
 ### Native pilot
 
-Use an AC-owned Expo project and confirm the proposed bundle identifier and package name, `edu.actx.facultysenateac`, with the campus release owner. The model requires a native build.
+The iOS preview uses the Individual Apple Developer team and the pilot bundle identifier `com.akfave99.facultysenateac.pilot`. The production iOS identifier and Android package remain `edu.actx.facultysenateac`. Confirm those identifiers and account ownership with the campus release owner before institutional distribution. The model requires a native build.
 
 ```sh
-npx eas-cli@latest init
 npx eas-cli@latest device:create
 npx eas-cli@latest build --platform all --profile preview
 ```
