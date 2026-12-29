@@ -2,6 +2,12 @@
 
 A mobile reference app for the Amarillo College Faculty Senate. It provides search, source-linked answers, and a document library from one iPhone, Android, and web project.
 
+## Privacy and support
+
+Read the [public privacy policy](https://facultysenateac--privacy.expo.app/privacy.html) or its [source](public/privacy.html). Use the repository’s **Issues** tab for technical support. Please leave confidential information out of public issues.
+
+The repository’s GitHub Pages site publishes the app overview, support page, and privacy policy. The site address is in the repository’s **About** section.
+
 ## What faculty can do
 
 - **Ask.** Ask a question in plain language and read relevant passages from AC documents. On iPhone and Android, the included model selects the passages that best answer the question. The model can abstain. Answers display source text with citations. Search and the bundled excerpts work offline in the installed mobile app.
